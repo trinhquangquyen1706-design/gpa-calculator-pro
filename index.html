@@ -1185,8 +1185,8 @@
                     weighted4 += getGP4(res.score, mapping) * c.credits;
                 }
             }
-            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 10) / 10 : 0;
-            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 10) / 10 : 0;
+            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 100) / 100 : 0;
+            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 100) / 100 : 0;
             return { gpa10, gpa4, totalCredits, courses };
         }
 
@@ -1203,8 +1203,8 @@
                     }
                 }
             }
-            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 10) / 10 : 0;
-            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 10) / 10 : 0;
+            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 100) / 100 : 0;
+            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 100) / 100 : 0;
             return { gpa10, gpa4, totalCredits };
         }
 
@@ -1241,7 +1241,7 @@
             if (semCredits === 0) return { possible: false, msg: 'Học kỳ hiện tại chưa có tín chỉ' };
             const required = (targetGPA * (cumCredits + semCredits) - cumWeighted) / semCredits;
             if (required < 0 || required > 10) return { possible: false, required, msg: required < 0 ? 'Đã đạt mục tiêu' : 'Không khả thi (GPA > 10)' };
-            return { possible: true, required: Math.round(required * 10) / 10, cumCredits, semCredits };
+            return { possible: true, required: Math.round(required * 100) / 100, cumCredits, semCredits };
         }
 
         // ================= STORAGE =================
@@ -1888,7 +1888,7 @@
                 const res = calcCourseScore(tempCourse, state.settings.mode);
                 if (res.valid && c.credits > 0) { total += c.credits; weighted += res.score * c.credits; }
             }
-            return total > 0 ? (weighted / total).toFixed(1) : 0;
+            return total > 0 ? (weighted / total).toFixed(2) : 0;
         }
 
         // ================= TEMPLATES TAB =================
@@ -2082,7 +2082,7 @@
       </p>
     `;
             } else {
-                div.innerHTML = `<span class="badge badge-danger">${result.msg}</span> ${result.required !== undefined ? `(Cần: ${result.required.toFixed(1)})` : ''}`;
+                div.innerHTML = `<span class="badge badge-danger">${result.msg}</span> ${result.required !== undefined ? `(Cần: ${result.required.toFixed(2)})` : ''}`;
             }
         }
 
