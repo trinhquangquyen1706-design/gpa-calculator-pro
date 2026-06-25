@@ -1156,7 +1156,7 @@
             if (sumW === 0) return { valid: false, score: 0, msg: 'Tổng % = 0' };
             const raw = c.btl * c.wBTL + c.quiz * c.wQuiz + c.gk * c.wGK + c.ck * c.wCK;
             const score = mode === 'STRICT' ? raw / 100 : raw / sumW;
-            return { valid: true, score: Math.round(score * 100) / 100, normalized: sumW !== 100, sumW };
+            return { valid: true, score: Math.round(score * 10) / 10, normalized: sumW !== 100, sumW };
         }
 
         function getGP4(score10, mapping) {
@@ -1185,8 +1185,8 @@
                     weighted4 += getGP4(res.score, mapping) * c.credits;
                 }
             }
-            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 100) / 100 : 0;
-            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 100) / 100 : 0;
+            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 10) / 10 : 0;
+            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 10) / 10 : 0;
             return { gpa10, gpa4, totalCredits, courses };
         }
 
@@ -1203,8 +1203,8 @@
                     }
                 }
             }
-            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 100) / 100 : 0;
-            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 100) / 100 : 0;
+            const gpa10 = totalCredits > 0 ? Math.round((weighted10 / totalCredits) * 10) / 10 : 0;
+            const gpa4 = totalCredits > 0 ? Math.round((weighted4 / totalCredits) * 10) / 10 : 0;
             return { gpa10, gpa4, totalCredits };
         }
 
@@ -1220,7 +1220,7 @@
             }
             const required = (targetScore * sumW - otherSum) / weights[component];
             if (required < 0 || required > 10) return { possible: false, required, msg: required < 0 ? 'Đã vượt mục tiêu' : 'Không khả thi (>10)' };
-            return { possible: true, required: Math.round(required * 100) / 100 };
+            return { possible: true, required: Math.round(required * 10) / 10 };
         }
 
         function goalSeekSemesterGPA(targetGPA, currentSem, doneSems, mode, mapping) {
@@ -1241,7 +1241,7 @@
             if (semCredits === 0) return { possible: false, msg: 'Học kỳ hiện tại chưa có tín chỉ' };
             const required = (targetGPA * (cumCredits + semCredits) - cumWeighted) / semCredits;
             if (required < 0 || required > 10) return { possible: false, required, msg: required < 0 ? 'Đã đạt mục tiêu' : 'Không khả thi (GPA > 10)' };
-            return { possible: true, required: Math.round(required * 100) / 100, cumCredits, semCredits };
+            return { possible: true, required: Math.round(required * 10) / 10, cumCredits, semCredits };
         }
 
         // ================= STORAGE =================
@@ -1888,7 +1888,7 @@
                 const res = calcCourseScore(tempCourse, state.settings.mode);
                 if (res.valid && c.credits > 0) { total += c.credits; weighted += res.score * c.credits; }
             }
-            return total > 0 ? (weighted / total).toFixed(2) : 0;
+            return total > 0 ? (weighted / total).toFixed(1) : 0;
         }
 
         // ================= TEMPLATES TAB =================
@@ -2082,7 +2082,7 @@
       </p>
     `;
             } else {
-                div.innerHTML = `<span class="badge badge-danger">${result.msg}</span> ${result.required !== undefined ? `(Cần: ${result.required.toFixed(2)})` : ''}`;
+                div.innerHTML = `<span class="badge badge-danger">${result.msg}</span> ${result.required !== undefined ? `(Cần: ${result.required.toFixed(1)})` : ''}`;
             }
         }
 
@@ -2107,7 +2107,7 @@
       <div class="result-label">Điểm ${labels[component]} cần đạt</div>
     `;
             } else {
-                div.innerHTML = `<span class="badge badge-danger">${result.msg}</span> ${result.required !== undefined ? `(Cần: ${result.required.toFixed(2)})` : ''}`;
+                div.innerHTML = `<span class="badge badge-danger">${result.msg}</span> ${result.required !== undefined ? `(Cần: ${result.required.toFixed(1)})` : ''}`;
             }
         }
 
@@ -2313,15 +2313,15 @@
             const r2 = calcSemesterGPA(sem2, 'STRICT', DEFAULT_MAPPING);
             r2.gpa10 === 7.8 ? pass('TV2: Semester GPA=7.8') : fail('TV2', 7.8, r2.gpa10);
 
-            // TV3: AUTO-NORMALIZE = 6.75
+            // TV3: AUTO-NORMALIZE = 6.8
             const c3 = { btl: 8, quiz: 9, gk: 7, ck: 6, wBTL: 0, wQuiz: 10, wGK: 30, wCK: 40 };
             const r3 = calcCourseScore(c3, 'AUTO-NORMALIZE');
-            r3.score === 6.75 ? pass('TV3: AUTO-NORMALIZE=6.75') : fail('TV3', 6.75, r3.score);
+            r3.score === 6.8 ? pass('TV3: AUTO-NORMALIZE=6.8') : fail('TV3', 6.8, r3.score);
 
-            // TV4: Goal seek CK = 8.67
+            // TV4: Goal seek CK = 8.7
             const c4 = { btl: 0, quiz: 0, gk: 7, ck: 0, wBTL: 0, wQuiz: 0, wGK: 40, wCK: 60 };
             const r4 = goalSeekComponent(c4, 8, 'ck', 'STRICT');
-            Math.abs(r4.required - 8.67) < 0.01 ? pass('TV4: Goal CK=8.67') : fail('TV4', 8.67, r4.required);
+            Math.abs(r4.required - 8.7) < 0.01 ? pass('TV4: Goal CK=8.7') : fail('TV4', 8.7, r4.required);
 
             // TV5: Required semester GPA = 8.4
             const doneSems = [{ courses: [{ credits: 30, btl: 0, quiz: 0, gk: 0, ck: 7.5, wBTL: 0, wQuiz: 0, wGK: 0, wCK: 100 }] }];
