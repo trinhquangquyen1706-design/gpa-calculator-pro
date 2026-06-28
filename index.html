@@ -7,7 +7,8 @@
     <title>GPA Calculator Pro</title>
     <meta name="description" content="Ứng dụng tính GPA đa học kỳ với Goal Seeking">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#6366f1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M16 46h32M20 38V24m12 14V18m12 20V28' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#2563eb">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
@@ -15,18 +16,20 @@
     <style>
         :root,
         .theme-light {
-            --bg-primary: #f8fafc;
+            --bg-primary: #f5f7fb;
             --bg-secondary: #ffffff;
             --bg-tertiary: #f1f5f9;
-            --text-primary: #1e293b;
+            --text-primary: #111827;
             --text-secondary: #64748b;
-            --accent: #6366f1;
-            --accent-hover: #4f46e5;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.1);
+            --surface-hover: #e8eef8;
             --success: #22c55e;
             --warning: #f59e0b;
             --danger: #ef4444;
-            --border: #e2e8f0;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --border: #dbe3ef;
+            --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
             --radius: 12px;
         }
 
@@ -38,6 +41,8 @@
             --text-primary: #f1f5f9;
             --text-secondary: #94a3b8;
             --border: #475569;
+            --accent-soft: rgba(96, 165, 250, 0.16);
+            --surface-hover: #2b3a50;
         }
 
         .theme-ocean {
@@ -49,6 +54,8 @@
             --accent: #0ea5e9;
             --accent-hover: #0284c7;
             --border: #1e4976;
+            --accent-soft: rgba(14, 165, 233, 0.16);
+            --surface-hover: #17395a;
         }
 
         .theme-forest {
@@ -60,6 +67,8 @@
             --accent: #22c55e;
             --accent-hover: #16a34a;
             --border: #2d5a37;
+            --accent-soft: rgba(34, 197, 94, 0.16);
+            --surface-hover: #21462b;
         }
 
         .theme-sunset {
@@ -71,6 +80,8 @@
             --accent: #f97316;
             --accent-hover: #ea580c;
             --border: #5c3a3e;
+            --accent-soft: rgba(249, 115, 22, 0.16);
+            --surface-hover: #4a2b30;
         }
 
         * {
@@ -80,16 +91,16 @@
         }
 
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             background: var(--bg-primary);
             color: var(--text-primary);
-            min-height: 100vh;
-            transition: all 0.3s;
+            min-height: 100dvh;
+            transition: background-color 0.25s, color 0.25s;
         }
 
         .app {
             display: flex;
-            min-height: 100vh;
+            min-height: 100dvh;
         }
 
         .sidebar {
@@ -100,6 +111,7 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
+            flex-shrink: 0;
         }
 
         .sidebar-header {
@@ -111,16 +123,29 @@
         }
 
         .logo {
-            font-size: 24px;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0;
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
+        }
+
+        .logo::before {
+            content: "G";
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0;
         }
 
         .app-title {
             font-size: 18px;
             font-weight: 700;
-            background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--text-primary);
         }
 
         .semester-list {
@@ -144,12 +169,12 @@
         }
 
         .semester-item:hover {
-            background: var(--bg-primary);
+            background: var(--surface-hover);
         }
 
         .semester-item.active {
             border-color: var(--accent);
-            background: var(--bg-primary);
+            background: var(--accent-soft);
         }
 
         .semester-item .name {
@@ -183,7 +208,7 @@
 
         .btn {
             padding: 10px 16px;
-            border: none;
+            border: 1px solid transparent;
             border-radius: var(--radius);
             cursor: pointer;
             font-weight: 600;
@@ -191,7 +216,8 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: all 0.2s;
+            min-height: 42px;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
         }
 
         .btn-primary {
@@ -208,10 +234,11 @@
         .btn-secondary {
             background: var(--bg-tertiary);
             color: var(--text-primary);
+            border-color: var(--border);
         }
 
         .btn-secondary:hover {
-            background: var(--border);
+            background: var(--surface-hover);
         }
 
         .btn-danger {
@@ -229,14 +256,16 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            min-width: 0;
         }
 
         .header {
             padding: 20px 24px;
             background: var(--bg-secondary);
             border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) auto auto;
+            gap: 20px;
             align-items: center;
         }
 
@@ -244,41 +273,48 @@
             display: flex;
             align-items: center;
             gap: 16px;
+            flex-wrap: wrap;
         }
 
         .header-title {
-            font-size: 20px;
+            font-size: clamp(20px, 2vw, 26px);
             font-weight: 700;
+            line-height: 1.15;
+            white-space: nowrap;
         }
 
         .kpi-cards {
             display: flex;
-            gap: 16px;
+            gap: 12px;
         }
 
         .kpi-card {
-            background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+            background: var(--bg-secondary);
             padding: 12px 20px;
             border-radius: var(--radius);
-            color: white;
-            min-width: 120px;
+            color: var(--text-primary);
+            min-width: 132px;
             text-align: center;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            box-shadow: var(--shadow);
         }
 
         .kpi-card.secondary {
-            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            border-left-color: #0891b2;
         }
 
         .kpi-label {
             font-size: 11px;
-            opacity: 0.9;
+            color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0;
         }
 
         .kpi-value {
             font-size: 24px;
             font-weight: 700;
+            color: var(--accent);
         }
 
         .header-actions {
@@ -290,8 +326,9 @@
             width: 40px;
             height: 40px;
             border-radius: 10px;
-            border: none;
+            border: 1px solid var(--border);
             background: var(--bg-tertiary);
+            color: var(--text-primary);
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -301,27 +338,35 @@
         }
 
         .icon-btn:hover {
-            background: var(--border);
-            transform: scale(1.05);
+            background: var(--surface-hover);
+            transform: translateY(-1px);
         }
 
         .tabs {
             display: flex;
-            gap: 4px;
+            gap: 8px;
             padding: 12px 24px;
             background: var(--bg-secondary);
             border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
         }
 
         .tab {
-            padding: 10px 20px;
-            border: none;
-            background: none;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            background: transparent;
             cursor: pointer;
             font-weight: 500;
             color: var(--text-secondary);
             border-radius: 8px;
-            transition: all 0.2s;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+            white-space: nowrap;
+            flex: 0 0 auto;
         }
 
         .tab:hover {
@@ -330,26 +375,31 @@
         }
 
         .tab.active {
-            background: var(--accent);
-            color: white;
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         .content {
             flex: 1;
             padding: 24px;
             overflow-y: auto;
+            min-width: 0;
         }
 
         .course-table-wrapper {
             background: var(--bg-secondary);
             border-radius: var(--radius);
-            overflow: hidden;
+            overflow-x: auto;
+            overflow-y: hidden;
             box-shadow: var(--shadow);
+            border: 1px solid var(--border);
         }
 
         .course-table {
             width: 100%;
             border-collapse: collapse;
+            min-width: 860px;
         }
 
         .course-table th,
@@ -386,13 +436,14 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             font-size: 14px;
+            min-height: 36px;
         }
 
         .course-table input:focus,
         .course-table select:focus {
             outline: none;
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         .course-table input.invalid {
@@ -428,9 +479,10 @@
 
         .badge {
             padding: 4px 8px;
-            border-radius: 4px;
+            border-radius: 999px;
             font-size: 11px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .badge-warning {
@@ -465,8 +517,30 @@
         }
 
         .empty-state .icon {
-            font-size: 48px;
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background:
+                linear-gradient(135deg, var(--accent-soft), transparent),
+                var(--bg-secondary);
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            color: var(--accent);
+            font-size: 0;
             margin-bottom: 16px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .empty-state .icon::before {
+            content: "";
+            width: 22px;
+            height: 18px;
+            border-left: 4px solid currentColor;
+            border-bottom: 4px solid currentColor;
+            box-shadow: 8px -6px 0 -2px currentColor, 16px 2px 0 -2px currentColor;
+            transform: skewY(-8deg);
         }
 
         .modal-overlay {
@@ -589,6 +663,7 @@
             border-radius: var(--radius);
             padding: 24px;
             box-shadow: var(--shadow);
+            border: 1px solid var(--border);
         }
 
         .goal-section {
@@ -703,6 +778,11 @@
             height: 20px;
             accent-color: var(--accent);
             cursor: pointer;
+        }
+
+        .sidebar-tools {
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
         }
 
         @media (max-width: 768px) {
@@ -838,6 +918,8 @@
             padding: 24px;
             box-shadow: var(--shadow);
             margin-bottom: 20px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
         }
 
         .chart-grid {
@@ -866,6 +948,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            line-height: 1.2;
         }
 
         .graduation-badge.excellent {
@@ -984,7 +1067,7 @@
         .user-avatar {
             width: 48px;
             height: 48px;
-            background: linear-gradient(135deg, var(--accent), #a855f7);
+            background: var(--accent);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -1050,6 +1133,161 @@
             display: flex;
             align-items: center;
             gap: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: none;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 16px;
+                gap: 12px;
+            }
+
+            .sidebar-header {
+                padding-bottom: 12px;
+            }
+
+            .semester-list {
+                flex: none;
+                max-height: 112px;
+                overflow-y: auto;
+            }
+
+            .semester-list .empty-state {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                padding: 8px 0;
+            }
+
+            .semester-list .empty-state .icon {
+                width: 34px;
+                height: 34px;
+                margin: 0;
+                border-radius: 10px;
+            }
+
+            .main-content {
+                overflow: visible;
+            }
+
+            .header {
+                grid-template-columns: minmax(0, 1fr) auto;
+                padding: 16px;
+                gap: 14px;
+            }
+
+            .header-left {
+                min-width: 0;
+            }
+
+            .header-actions {
+                grid-column: 2;
+                grid-row: 1;
+                justify-content: flex-end;
+            }
+
+            .kpi-cards {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .kpi-card {
+                min-width: 0;
+                padding: 12px;
+            }
+
+            .tabs {
+                padding: 10px 16px;
+            }
+
+            .tab {
+                padding: 10px 14px;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .form-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container,
+            .goal-panel {
+                padding: 16px;
+            }
+
+            .course-table {
+                min-width: 760px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .app-title {
+                font-size: 16px;
+            }
+
+            .header-title {
+                font-size: 22px;
+                max-width: none;
+            }
+
+            .header-left {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .graduation-badge {
+                max-width: 100%;
+            }
+
+            .kpi-label {
+                font-size: 10px;
+            }
+
+            .kpi-value {
+                font-size: 24px;
+            }
+
+            .sidebar-tools .btn-sm {
+                min-height: 38px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                width: calc(100% - 24px);
+                max-height: calc(100dvh - 24px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -1554,7 +1792,7 @@
           <div class="user-school">${state.userProfile.school || state.userProfile.faculty || 'Nhấn để chỉnh sửa'}</div>
         </div>
       </div>` : `
-      <button class="btn btn-secondary" style="width:100%; margin-bottom: 8px;" onclick="showProfileModal()">👤 Thêm hồ sơ</button>`}
+      <button class="btn btn-secondary" style="width:100%; margin-bottom: 8px;" onclick="showProfileModal()">Thêm hồ sơ</button>`}
       <button class="btn btn-primary" onclick="addSemester()">+ Thêm học kỳ</button>
       <div class="semester-list">
         ${state.semesters.map(s => `
@@ -1573,20 +1811,20 @@
         `).join('')}
         ${state.semesters.length === 0 ? '<div class="empty-state"><div class="icon">📚</div><div>Chưa có học kỳ nào</div></div>' : ''}
       </div>
-      <div style="border-top: 1px solid var(--border); padding-top: 12px;">
-        <button class="btn btn-secondary" style="width:100%; margin-bottom: 8px;" onclick="showSettings()">⚙ Cài đặt</button>
+      <div class="sidebar-tools">
+        <button class="btn btn-secondary" style="width:100%; margin-bottom: 8px;" onclick="showSettings()">Cài đặt</button>
         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="exportJSON()">📥 JSON</button>
-          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="exportPDF()">📄 PDF</button>
+          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="exportJSON()">JSON</button>
+          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="exportPDF()">PDF</button>
         </div>
-        <label class="btn btn-secondary btn-sm" style="width:100%; cursor: pointer;">📤 Import<input type="file" accept=".json" style="display:none" onchange="handleImport(event)"></label>
+        <label class="btn btn-secondary btn-sm" style="width:100%; cursor: pointer;">Import<input type="file" accept=".json" style="display:none" onchange="handleImport(event)"></label>
       </div>
     </aside>
     <main class="main-content">
       <header class="header">
         <div class="header-left">
           <h1 class="header-title">${activeSem ? activeSem.name : 'Chọn học kỳ'}</h1>
-          ${cumGPA.totalCredits > 0 ? `<span class="graduation-badge ${gradRank.class}">${gradRank.icon} ${gradRank.rank}${gradRank.latin ? ' - ' + gradRank.latin : ''}</span>` : ''}
+          ${cumGPA.totalCredits > 0 ? `<span class="graduation-badge ${gradRank.class}">${gradRank.rank}${gradRank.latin ? ' - ' + gradRank.latin : ''}</span>` : ''}
         </div>
         <div class="kpi-cards">
           ${semGPA ? `
@@ -1609,16 +1847,16 @@
           </div>
         </div>
         <div class="header-actions">
-          <button class="icon-btn" onclick="showShortcutsModal()" title="Phím tắt">⌨</button>
-          <button class="icon-btn" onclick="runTests()" title="Chạy tests">🧪</button>
+          <button class="icon-btn" onclick="showShortcutsModal()" title="Phím tắt">?</button>
+          <button class="icon-btn" onclick="runTests()" title="Chạy tests">✓</button>
         </div>
       </header>
       <div class="tabs">
-        <button class="tab ${state.activeTab === 'courses' ? 'active' : ''}" onclick="setTab('courses')">📝 Môn học</button>
-        <button class="tab ${state.activeTab === 'stats' ? 'active' : ''}" onclick="setTab('stats')">📈 Thống kê</button>
-        <button class="tab ${state.activeTab === 'whatif' ? 'active' : ''}" onclick="setTab('whatif')">🔮 Dự báo</button>
-        <button class="tab ${state.activeTab === 'goals' ? 'active' : ''}" onclick="setTab('goals')">🎯 Mục tiêu</button>
-        <button class="tab ${state.activeTab === 'templates' ? 'active' : ''}" onclick="setTab('templates')">📋 Templates</button>
+        <button class="tab ${state.activeTab === 'courses' ? 'active' : ''}" onclick="setTab('courses')">Môn học</button>
+        <button class="tab ${state.activeTab === 'stats' ? 'active' : ''}" onclick="setTab('stats')">Thống kê</button>
+        <button class="tab ${state.activeTab === 'whatif' ? 'active' : ''}" onclick="setTab('whatif')">Dự báo</button>
+        <button class="tab ${state.activeTab === 'goals' ? 'active' : ''}" onclick="setTab('goals')">Mục tiêu</button>
+        <button class="tab ${state.activeTab === 'templates' ? 'active' : ''}" onclick="setTab('templates')">Templates</button>
       </div>
       <div class="content">
         ${renderTabContent(state.activeTab, activeSem, semGPA)}
@@ -1648,8 +1886,8 @@
             return `
     <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
       <div style="display: flex; gap: 8px; align-items: center;">
-        <span class="badge ${state.settings.mode === 'STRICT' ? 'badge-warning' : 'badge-success'}">${state.settings.mode === 'STRICT' ? '⚠ Strict' : '✓ Auto-Normalize'}</span>
-        ${mobile ? '<span class="badge badge-success">📱 Mobile</span>' : ''}
+        <span class="badge ${state.settings.mode === 'STRICT' ? 'badge-warning' : 'badge-success'}">${state.settings.mode === 'STRICT' ? 'Strict' : 'Auto-Normalize'}</span>
+        ${mobile ? '<span class="badge badge-success">Mobile</span>' : ''}
       </div>
       <button class="btn btn-primary" onclick="addCourse()">+ Thêm môn học</button>
     </div>
@@ -1790,7 +2028,7 @@
         <tbody>
           ${history.map(h => {
                 const rank = getGraduationRank(h.gpa10);
-                return `<tr><td>${h.name}</td><td>${h.gpa10}</td><td>${h.gpa4}</td><td><span class="graduation-badge ${rank.class}" style="font-size:11px;padding:4px 8px;">${rank.icon} ${rank.rank}</span></td></tr>`;
+                return `<tr><td>${h.name}</td><td>${h.gpa10}</td><td>${h.gpa4}</td><td><span class="graduation-badge ${rank.class}" style="font-size:11px;padding:4px 8px;">${rank.rank}</span></td></tr>`;
             }).join('')}
         </tbody>
       </table>
@@ -2277,7 +2515,7 @@
             if (isMobileDevice) {
                 return `
                     <div class="mobile-score-wrapper">
-                        <input type="range" class="mobile-score-slider" 
+                        <input type="range" class="mobile-score-slider"
                             value="${value}" min="0" max="10" step="0.5"
                             oninput="updateCourseSlider('${courseId}', '${field}', this.value)"
                             onchange="updateCourse('${courseId}', '${field}', +this.value)">
@@ -2363,4 +2601,4 @@ ${results.map(r => r.pass
     </script>
 </body>
 
-</html>,
+</html>
